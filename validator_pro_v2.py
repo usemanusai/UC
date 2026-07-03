@@ -5822,6 +5822,7 @@ def check_accounts_logic(
     proxy_worker = None
     if dynamic_proxy_enabled and proxy_source_url:
         try:
+            from engine.core.proxy_worker import ProxySourceWorker
             proxy_worker = ProxySourceWorker(
                 source_url=proxy_source_url,
                 update_interval=proxy_fetch_interval,
@@ -5832,6 +5833,21 @@ def check_accounts_logic(
             print_action(f"{Fore.CYAN}[Dynamic Proxy] Started ProxySourceWorker from {proxy_source_url} every {proxy_fetch_interval}s.{Style.RESET_ALL}")
         except Exception as e:
             print_action(f"{Fore.RED}[Dynamic Proxy] Failed to start ProxySourceWorker: {e}{Style.RESET_ALL}")
+
+    proxy_health_daemon = None
+    if proxy_enabled and ProxyRotator.is_loaded():
+        try:
+            from engine.core.proxy_worker import ProxyHealthDaemon
+            proxy_health_daemon = ProxyHealthDaemon(
+                proxy_rotator_cls=ProxyRotator,
+                check_interval=60,
+                timeout=5.0,
+                max_workers=10
+            )
+            proxy_health_daemon.start()
+            print_action(f"{Fore.CYAN}[Proxy Health] Started ProxyHealthDaemon.{Style.RESET_ALL}")
+        except Exception as e:
+            print_action(f"{Fore.RED}[Proxy Health] Failed to start ProxyHealthDaemon: {e}{Style.RESET_ALL}")
 
     try:
         from engine.kernel.math_engine.scheduler import EDFScheduler
@@ -6182,6 +6198,9 @@ def check_accounts_logic(
         if proxy_worker:
             proxy_worker.stop()
             print_action(f"{Fore.CYAN}[Dynamic Proxy] Stopped ProxySourceWorker.{Style.RESET_ALL}")
+        if proxy_health_daemon:
+            proxy_health_daemon.stop()
+            print_action(f"{Fore.CYAN}[Proxy Health] Stopped ProxyHealthDaemon.{Style.RESET_ALL}")
 
 
 def run_account_checks(

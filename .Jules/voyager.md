@@ -9,3 +9,6 @@
 
 - **Integration Gap Discovered**: The project routes numerous captcha requests through `CaptchaDispatcher` to 3rd party providers, but lacks any visibility into total requests, success rates, or fail rates, making it difficult to gauge API usage or provider reliability locally.
 - **Proposed Feature**: Local-first Captcha Solver stats dashboard. I implemented a thread-safe `CaptchaStatsManager` to persist stats locally and a Tkinter `CaptchaStatsDashboard` allowing users to quickly see overall metrics and per-provider breakdown of solves.
+
+- **Integration Gap Discovered**: Proxies configured via `ProxyRotator` were failing midway through tasks because nodes would go stale or dead. While the `ProxySourceWorker` fetches new proxies dynamically, there was no active mechanism to prune currently loaded proxies by health checking their actual connections, leading to wasted execution time on dead nodes.
+- **Proposed Feature**: Automated Proxy Health Checker. I implemented `ProxyHealthDaemon` (`engine/core/proxy_worker.py`), which runs in the background to proactively TCP check the currently loaded proxies using concurrent connections and automatically fails out dead ones.

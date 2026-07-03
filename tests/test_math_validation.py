@@ -400,7 +400,8 @@ class TestNew2026Hardening(unittest.TestCase):
         self.assertEqual(first, "early")
         self.assertEqual(second, "late")
 
-    def test_argon2id_kdf_derivation(self):
+    @unittest.mock.patch('engine.kernel.math_engine.crypto.win32crypt')
+    def test_argon2id_kdf_derivation(self, mock_win32crypt):
         from engine.kernel.math_engine.crypto import (
             derive_key_argon2id,
             seal_key,
@@ -409,6 +410,11 @@ class TestNew2026Hardening(unittest.TestCase):
             decrypt_data
         )
         
+        # Provide mock implementation to avoid OSError in headless Linux
+        import base64
+        mock_win32crypt.CryptProtectData.side_effect = lambda data, desc, entropy, reserved, prompt, flags: b"MOCKED_SEALED_" + base64.b64encode(data)
+        mock_win32crypt.CryptUnprotectData.side_effect = lambda data, entropy, reserved, prompt, flags: (None, base64.b64decode(data[14:]))
+
         password = b"securepwd123"
         salt = b"unique_salt_1234"
         

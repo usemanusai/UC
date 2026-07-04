@@ -54,7 +54,7 @@ UC is a fully automated account-checking tool designed for modern, high-security
 | **Discovery Squads** | CrewAI explorer/analyst/verifier squads, persistentheaded Rust browser 3-phase exploration loop |
 | **Session & Sandbox** | Same-session reuse, per-account temp profiles, Preferences file write-ahead seeding, toolbar pin synchronization |
 | **Captcha Solvers** | rektCaptcha CRX auto-patching, Moodle and Shaparak resolvers, OCR cache database, local Claude completions proxy |
-| **Proxy Routing** | HTTP/HTTPS/SOCKS5, round-robin, random, and single-proxy mapping |
+| **Proxy Routing** | HTTP/HTTPS/SOCKS5, round-robin, random, single-proxy mapping, automated Proxy Health Checker (TCP background daemon) |
 | **Log Ingestion** | Bulk log importer matching password files with cookies, per-account SQLite ingestion |
 | **Telemetry & Alerts** | Real-time entropy uniqueness monitor, Telegram bot messenger with 4000-char safety clamping, CDP tab scanner |
 
@@ -651,11 +651,11 @@ Supports multiple formats (`host:port`, `host:port:user:pass`, `socks5://host:po
 - **Random**: Assigns a random proxy per account.
 - **Single**: Applies one proxy for the entire run.
 
-### Dynamic Proxy Fetching
-UC features an **Automated Proxy Health Checker & Fetcher** (via `ProxySourceWorker`). When enabled:
+### Dynamic Proxy Fetching & Health
+UC features an **Automated Proxy Health Checker & Fetcher** (via `ProxySourceWorker` and `ProxyHealthDaemon`). When enabled:
 - The UI accepts a `Proxy Source URL` and a configurable `Fetch Interval`.
-- A background daemon automatically fetches fresh proxy lists from the remote HTTP endpoint while validation is active.
 - A background daemon (`ProxySourceWorker` thread) automatically and periodically fetches fresh proxy rotators from configurable HTTP source URLs while validation is active.
+- A separate daemon (`ProxyHealthDaemon`) runs in the background concurrently, actively checking the TCP health of loaded proxies using a thread pool. Proxies that fail the TCP check are reported as failures and skipped in future rotations.
 - Proxies are injected into the thread-safe `ProxyRotator` dynamically, preventing failures due to stale or dead proxy nodes midway through a large batch.
 
 ---

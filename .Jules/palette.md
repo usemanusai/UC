@@ -72,6 +72,8 @@ Before starting, read `.Jules/palette.md` (create if missing).
 * A UX enhancement that was surprisingly well/poorly received.
 * Reusable UI patterns for the `UC` design system.
 
+- **Explicit Disabled States in Tkinter**: When applying custom styling to Tkinter widgets (like `ttk.Button`), disabled states must be explicitly mapped using `style.map(..., background=[('disabled', ...)], foreground=[('disabled', ...)])` to ensure clear visual distinction. Default theming overrides can obscure these states, making disabled buttons look active.
+
 PALETTE'S DAILY PROCESS:
 
 1. 🔍 OBSERVE - Look for UX opportunities in the Tkinter GUI:

@@ -352,7 +352,10 @@ import re as _re_module  # ensure re is available at module level for ProxyRotat
 
 
 window = tk.Tk()
-# CRITICAL: Hide the window immediately. Without this, window.state("zoomed") at
+# CRITICAL: Hide the window immediately. Without this, try:
+            window.state("zoomed")
+        except Exception:
+            pass at
 # line ~4584 shows a black frozen maximized window for ~5 seconds while the
 # remaining module-level code runs without an event loop to service paint events.
 window.withdraw()
@@ -8622,7 +8625,10 @@ def on_closing():
 # Initialize the GUI window
 window.title(" | Universal Checker")
 window.geometry("1400x900")  # Fallback size before maximize
-# NOTE: window.state("zoomed") is called in __main__ block AFTER all widgets
+# NOTE: try:
+            window.state("zoomed")
+        except Exception:
+            pass is called in __main__ block AFTER all widgets
 # are built and just before deiconify() — calling it here while the window is
 # withdrawn causes a black screen flash on Python 3.13 (WM un-withdraws briefly).
 
@@ -8770,7 +8776,8 @@ def apply_color_palette(new_colors=None):
                     background=colors["accent"], 
                     foreground=colors["bg"])
     style.map("TButton", 
-              background=[("active", colors["hover"])])
+              background=[("disabled", colors["border"]), ("active", colors["hover"])],
+              foreground=[("disabled", colors["fg_sub"])])
     
     style.configure("TEntry", 
                     fieldbackground=colors["surface"], 
@@ -9030,7 +9037,8 @@ style.configure("TButton",
                 borderwidth=0, 
                 padding=[20, 10])
 style.map("TButton", 
-          background=[("active", "#008a91")])
+          background=[("disabled", colors["border"]), ("active", "#008a91")],
+          foreground=[("disabled", colors["fg_sub"])])
 
 # Entry/Spinbox Styling (Forces high-contrast light text on dark background on ALL OS settings)
 style.configure("TEntry", 
@@ -10603,7 +10611,10 @@ if __name__ == "__main__":
         # Reveal the fully-built window — it was withdrawn during module construction.
         # Apply zoomed state HERE (not at module level) so it doesn't briefly un-withdraw
         # the window and flash a black screen on Python 3.13.
-        window.state("zoomed")
+        try:
+            window.state("zoomed")
+        except Exception:
+            pass
         window.deiconify()
         window.lift()
         window.focus_force()

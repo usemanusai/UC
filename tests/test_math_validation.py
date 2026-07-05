@@ -12,6 +12,7 @@ import sqlite3
 import time
 import numpy as np
 import site
+from unittest.mock import patch
 
 # Enable user site packages
 site.ENABLE_USER_SITE = True
@@ -400,7 +401,8 @@ class TestNew2026Hardening(unittest.TestCase):
         self.assertEqual(first, "early")
         self.assertEqual(second, "late")
 
-    def test_argon2id_kdf_derivation(self):
+    @patch("engine.kernel.math_engine.crypto.win32crypt", create=True)
+    def test_argon2id_kdf_derivation(self, mock_win32crypt):
         from engine.kernel.math_engine.crypto import (
             derive_key_argon2id,
             seal_key,
@@ -408,7 +410,13 @@ class TestNew2026Hardening(unittest.TestCase):
             encrypt_data,
             decrypt_data
         )
-        
+
+        # Need to explicitly set the mocked win32crypt in the crypto module since the import happens inside the test
+        import engine.kernel.math_engine.crypto as crypto
+        crypto.win32crypt = mock_win32crypt
+        mock_win32crypt.CryptProtectData.side_effect = lambda data, desc, entropy, reserved, prompt, flags: b"SEALED_" + data
+        mock_win32crypt.CryptUnprotectData.side_effect = lambda data, entropy, reserved, prompt, flags: (None, data.replace(b"SEALED_", b""))
+
         password = b"securepwd123"
         salt = b"unique_salt_1234"
         

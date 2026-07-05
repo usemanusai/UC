@@ -35,6 +35,7 @@ import threading
 import getpass
 from engine.reporting.csv_exporter import SQLiteCSVExporter
 from engine.core.cleanup_daemon import CleanupDaemon
+from engine.core.proxy_worker import ProxySourceWorker, ProxyHealthDaemon
 from datetime import datetime
 import json
 import webbrowser
@@ -5832,6 +5833,19 @@ def check_accounts_logic(
             print_action(f"{Fore.CYAN}[Dynamic Proxy] Started ProxySourceWorker from {proxy_source_url} every {proxy_fetch_interval}s.{Style.RESET_ALL}")
         except Exception as e:
             print_action(f"{Fore.RED}[Dynamic Proxy] Failed to start ProxySourceWorker: {e}{Style.RESET_ALL}")
+
+    proxy_health_daemon = None
+    if enable_proxy_var.get() and proxy_mode_var.get() == "Rotating Proxies":
+        try:
+            proxy_health_daemon = ProxyHealthDaemon(
+                proxy_rotator_cls=ProxyRotator,
+                check_interval=60,
+                timeout=5.0
+            )
+            proxy_health_daemon.start()
+            print_action(f"{Fore.CYAN}[Dynamic Proxy] Started ProxyHealthDaemon.{Style.RESET_ALL}")
+        except Exception as e:
+            print_action(f"{Fore.RED}[Dynamic Proxy] Failed to start ProxyHealthDaemon: {e}{Style.RESET_ALL}")
 
     try:
         from engine.kernel.math_engine.scheduler import EDFScheduler

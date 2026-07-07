@@ -8770,7 +8770,8 @@ def apply_color_palette(new_colors=None):
                     background=colors["accent"], 
                     foreground=colors["bg"])
     style.map("TButton", 
-              background=[("active", colors["hover"])])
+              background=[("active", colors["hover"]), ("disabled", colors["border"])],
+              foreground=[("disabled", colors["fg_sub"])])
     
     style.configure("TEntry", 
                     fieldbackground=colors["surface"], 
@@ -9030,7 +9031,8 @@ style.configure("TButton",
                 borderwidth=0, 
                 padding=[20, 10])
 style.map("TButton", 
-          background=[("active", "#008a91")])
+          background=[("active", "#008a91"), ("disabled", colors["border"])],
+          foreground=[("disabled", colors["fg_sub"])])
 
 # Entry/Spinbox Styling (Forces high-contrast light text on dark background on ALL OS settings)
 style.configure("TEntry", 

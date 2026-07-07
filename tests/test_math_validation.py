@@ -10,6 +10,7 @@ import os
 import tempfile
 import sqlite3
 import time
+import sys
 import numpy as np
 import site
 
@@ -400,6 +401,7 @@ class TestNew2026Hardening(unittest.TestCase):
         self.assertEqual(first, "early")
         self.assertEqual(second, "late")
 
+    @unittest.skipIf(sys.platform != 'win32', "DPAPI tests require win32crypt, which is Windows-only")
     def test_argon2id_kdf_derivation(self):
         from engine.kernel.math_engine.crypto import (
             derive_key_argon2id,
@@ -408,25 +410,25 @@ class TestNew2026Hardening(unittest.TestCase):
             encrypt_data,
             decrypt_data
         )
-        
+
         password = b"securepwd123"
         salt = b"unique_salt_1234"
-        
+
         key = derive_key_argon2id(password, salt)
         self.assertEqual(len(key), 32)
-        
+
         # Test symmetric encrypt/decrypt
         secret_message = b"hello zero trust world"
         ciphertext = encrypt_data(secret_message, key)
         self.assertTrue(len(ciphertext) > 12)
-        
+
         decrypted = decrypt_data(ciphertext, key)
         self.assertEqual(decrypted, secret_message)
-        
+
         # Test DPAPI sealing/unsealing
         sealed = seal_key(key)
         self.assertTrue(len(sealed) > 0)
-        
+
         unsealed = unseal_key(sealed)
         self.assertEqual(unsealed, key)
 

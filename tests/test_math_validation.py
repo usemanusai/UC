@@ -1,3 +1,4 @@
+import sys
 # tests/test_math_validation.py
 """
 Mathematical validation test suite for the NTFMC framework.
@@ -400,6 +401,7 @@ class TestNew2026Hardening(unittest.TestCase):
         self.assertEqual(first, "early")
         self.assertEqual(second, "late")
 
+    @unittest.skipIf(sys.platform != 'win32', "DPAPI test requires Windows environment.")
     def test_argon2id_kdf_derivation(self):
         from engine.kernel.math_engine.crypto import (
             derive_key_argon2id,

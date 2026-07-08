@@ -8981,6 +8981,8 @@ window.resizable(True, True)
 # Styling
 style = ttk.Style()
 style.theme_use("clam")
+# Palette UX Improvement: Map disabled state for clearer visual distinction on buttons
+style.map("TButton", background=[("disabled", "#d3d3d3")], foreground=[("disabled", "#808080")])
 
 # Global Styles
 style.configure(".", background=colors["bg"], foreground=colors["fg"], font=("Inter", 10))
